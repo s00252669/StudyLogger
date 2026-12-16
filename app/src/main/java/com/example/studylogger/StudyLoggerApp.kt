@@ -14,9 +14,16 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 
 enum class StudyScreen(val title: String) {
-    Home(title = "Study Log")
+    Home(title = "Study Log"),
+    AddEdit(title = "New Session")
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -36,8 +43,28 @@ fun StudyLoggerApp(viewModel: StudyViewModel = viewModel()) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(title) }
+                title = { Text(title) },
+                navigationIcon = {
+                    if(currentScreen != StudyScreen.Home) {
+                        IconButton(onClick = {navController.navigateUp()}) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                contentDescription = "Back"
+                            )
+                        }
+                    }
+                }
             )
+        },
+        floatingActionButton = {
+            if (currentScreen ==StudyScreen.Home) {
+            FloatingActionButton(onClick = {
+                viewModel.startNewSession()
+                navController.navigate(StudyScreen.AddEdit.name)
+            }) {
+                Icon(imageVector = Icons.Filled.Add, contentDescription= "Add Session")
+            }
+            }
         }
     ) { innerPadding ->
         NavHost(
@@ -51,6 +78,20 @@ fun StudyLoggerApp(viewModel: StudyViewModel = viewModel()) {
                     onSessionClicked = { } // the Detail screen comes in a later step
                 )
             }
+            composable(route = StudyScreen.AddEdit.name) {
+                AddEditScreen(
+                    form = viewModel.form,
+                    isFormValid = viewModel.isFormValid(),
+                    onFormChange = { viewModel.updateForm(it) },
+                    onAddPhotoClicked = { },
+                            onCancelClicked = { navController.navigateUp() },
+                    onSaveClicked = {
+                        viewModel.saveSession()
+                        navController.navigateUp()
+                    }
+                )
+            }
+
         }
     }
 }
