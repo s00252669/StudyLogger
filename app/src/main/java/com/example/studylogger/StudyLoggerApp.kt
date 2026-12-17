@@ -27,12 +27,13 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.navigation.NavType
 import androidx.navigation.navArgument
+import androidx.compose.material.icons.filled.Settings
 enum class StudyScreen(val title: String) {
     Home(title = "Study Log"),
     Detail(title="Session"),
     AddEdit(title = "New Session"),
-
-    Timer(title= "Focus Timer")
+    Timer(title= "Focus Timer"),
+    Settings(title="Settings")
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -66,6 +67,16 @@ fun StudyLoggerApp(viewModel: StudyViewModel = viewModel()) {
                             Icon(
                                 imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                                 contentDescription = "Back"
+                            )
+                        }
+                    }
+                },
+                actions = {
+                    if (currentScreen == StudyScreen.Home) {
+                        IconButton(onClick = {navController.navigate(StudyScreen.Settings.name) }) {
+                            Icon (
+                            imageVector = Icons.Filled.Settings,
+                            contentDescription = "Settings"
                             )
                         }
                     }
