@@ -32,6 +32,8 @@ enum class StudyScreen(val title: String) {
     Home(title = "Study Log"),
     Detail(title="Session"),
     AddEdit(title = "New Session"),
+
+    Camera(title="Take photo"),
     Timer(title= "Focus Timer"),
     Settings(title="Settings")
 }
@@ -158,11 +160,20 @@ fun StudyLoggerApp(viewModel: StudyViewModel = viewModel()) {
                     form = viewModel.form,
                     isFormValid = viewModel.isFormValid(),
                     onFormChange = { viewModel.updateForm(it) },
-                    onAddPhotoClicked = { },
+                    onAddPhotoClicked = {navController.navigate(StudyScreen.Camera.name)  },
                     onCancelClicked = { navController.navigateUp() },
                     onSaveClicked = {
                         viewModel.saveSession()
                         navController.navigateUp()
+                    }
+                )
+            }
+            composable (route = StudyScreen.Camera.name) {
+                CameraScreen(
+                    onPhotoTaken = { path ->
+                        viewModel.setPhoto(path)
+                        navController.navigateUp()
+
                     }
                 )
             }
