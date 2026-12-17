@@ -6,9 +6,17 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -17,15 +25,14 @@ import androidx.navigation.compose.rememberNavController
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.navigation.NavType
 import androidx.navigation.navArgument
 enum class StudyScreen(val title: String) {
     Home(title = "Study Log"),
     Detail(title="Session"),
-    AddEdit(title = "New Session")
+    AddEdit(title = "New Session"),
+
+    Timer(title= "Focus Timer")
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -33,6 +40,7 @@ enum class StudyScreen(val title: String) {
 fun StudyLoggerApp(viewModel: StudyViewModel = viewModel()) {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
+
     val route = backStackEntry?.destination?.route ?: StudyScreen.Home.name
     val currentScreen = StudyScreen.valueOf(
        route.substringBefore("/"))
@@ -45,6 +53,7 @@ fun StudyLoggerApp(viewModel: StudyViewModel = viewModel()) {
     } else {
         currentScreen.title
     }
+    val showBottomBar = currentScreen == StudyScreen.Home || currentScreen == StudyScreen.Timer
 
 
     Scaffold(
@@ -52,7 +61,7 @@ fun StudyLoggerApp(viewModel: StudyViewModel = viewModel()) {
             TopAppBar(
                 title = { Text(title) },
                 navigationIcon = {
-                    if(currentScreen != StudyScreen.Home) {
+                    if (!showBottomBar)  {
                         IconButton(onClick = {navController.navigateUp()}) {
                             Icon(
                                 imageVector = Icons.AutoMirrored.Filled.ArrowBack,
@@ -63,6 +72,34 @@ fun StudyLoggerApp(viewModel: StudyViewModel = viewModel()) {
                 }
             )
         },
+        bottomBar = {
+            if (showBottomBar) {
+                NavigationBar {
+                    NavigationBarItem(
+                        selected = currentScreen == StudyScreen.Home,
+                        onClick = {
+                            navController.popBackStack(
+                                StudyScreen.Home.name,
+                                inclusive = false
+                            )
+                        },
+                        icon = { Icon(Icons.Filled.Home, contentDescription = null) },
+                        label = { Text("Home") }
+                    )
+                    NavigationBarItem(
+                        selected = currentScreen == StudyScreen.Timer,
+                        onClick = {
+                            navController.navigate(StudyScreen.Timer.name) {
+                                launchSingleTop = true
+                            }
+                        },
+                        icon = { Icon(Icons.Filled.PlayArrow, contentDescription = null) },
+                        label = { Text("Timer") }
+                    )
+                }
+            }
+        },
+
         floatingActionButton = {
             if (currentScreen ==StudyScreen.Home) {
             FloatingActionButton(onClick = {
@@ -111,13 +148,25 @@ fun StudyLoggerApp(viewModel: StudyViewModel = viewModel()) {
                     isFormValid = viewModel.isFormValid(),
                     onFormChange = { viewModel.updateForm(it) },
                     onAddPhotoClicked = { },
-                            onCancelClicked = { navController.navigateUp() },
+                    onCancelClicked = { navController.navigateUp() },
                     onSaveClicked = {
                         viewModel.saveSession()
                         navController.navigateUp()
                     }
                 )
             }
+            composable(route = StudyScreen.Timer.name) {
+                FocusTimerScreen(
+                    onFinishClicked = { minutes ->
+                        viewModel.startNewSession(minutes)
+                        navController.navigate(StudyScreen.AddEdit.name) {
+                            popUpTo(StudyScreen.Home.name)
+                        }
+                    }
+                )
+            }
+
+
 
         }
     }

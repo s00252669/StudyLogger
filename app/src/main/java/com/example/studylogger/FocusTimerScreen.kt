@@ -1,6 +1,5 @@
 package com.example.studylogger
 
-package com.example.studylogger
 
 import android.content.Context
 import android.hardware.Sensor
@@ -79,4 +78,62 @@ fun FocusTimerScreen(
 
             override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
         }
-        if()
+        if(lightSensor != null) {
+            sensorManager.registerListener(listener, lightSensor, SensorManager.SENSOR_DELAY_NORMAL)
+        }
+        if (motionSensor != null) {
+            sensorManager.registerListener(listener, motionSensor, SensorManager.SENSOR_DELAY_NORMAL)
+        }
+
+        onDispose {
+            sensorManager.unregisterListener(listener)
+        }
+    }
+
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .padding(16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        Text(
+            text = String.format("%02d:%02d", seconds / 60, seconds % 60),
+            style = MaterialTheme.typography.displayLarge,
+            modifier = Modifier.padding(top = 48.dp)
+        )
+
+        Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            OutlinedButton(onClick = { isRunning = !isRunning }) {
+                Text(if (isRunning) "Pause" else "Resume")
+            }
+            Button(onClick = { onFinishClicked(maxOf(1, seconds / 60)) }) {
+                Text("Finish")
+            }
+        }
+
+        // Light card
+        Card(modifier = Modifier.fillMaxWidth()) {
+            Column(modifier = Modifier.padding(16.dp)) {
+                if (lightLevel < 0) {
+                    Text("Light: no sensor reading")
+                } else {
+                    Text("Light: ${lightLevel.toInt()} lux")
+                    if (lightLevel < 50) {
+                        Text("Too dark, turn a light on", color = Color.Red)
+                    } else {
+                        Text("Lighting OK", color = Color(0xFF2E7D32))
+                    }
+                }
+            }
+        }
+
+        // Motion card
+        Card(modifier = Modifier.fillMaxWidth()) {
+            Column(modifier = Modifier.padding(16.dp)) {
+                Text(if (isMoving) "Motion: moving" else "Motion: still")
+                Text("Pick up phone = pause")
+            }
+        }
+    }
+}
