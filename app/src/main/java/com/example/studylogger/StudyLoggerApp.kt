@@ -176,6 +176,11 @@ fun StudyLoggerApp(viewModel: StudyViewModel = viewModel()) {
                     }
                 )
             }
+            composable (route = StudyScreen.Settings.name) {
+                SettingsScreen(
+                    onDeleteAllConfirmed = {viewModel.deleteAllSessions()}
+                )
+            }
 
 
 
